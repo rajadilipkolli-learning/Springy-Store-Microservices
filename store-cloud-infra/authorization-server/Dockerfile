@@ -1,7 +1,7 @@
 #### Start of builder image
 # ------------------------
 # Builder stage to prepare application for final image
-FROM eclipse-temurin:11-jre-jammy AS builder
+FROM eclipse-temurin:17-jre-jammy as builder
 WORKDIR temp
 
 # Fatjar location, but could be set to different location from command line
@@ -22,8 +22,8 @@ else echo "Directory [snapshot-deps] already exists."; fi
 
 #### Start of actual image
 # ------------------------
-# Build image based on latest JDK 11 base image, based on latest debian buster OS
-FROM eclipse-temurin:11-jre-jammy
+# Build image based on latest JDK 17 base image
+FROM eclipse-temurin:17-jre-jammy
 
 # Set image information, but could be set to different location from command line
 ARG IMAGE_VERSION="1.0-SNAPSHOT"
@@ -54,6 +54,6 @@ ARG JAVA_OPTS=""
 
 # Run the application with JVM configs if any
 ENTRYPOINT ["bash", "-c", \
-"java -server -XX:+UseContainerSupport  \
+"java -server -XX:+UseContainerSupport -XX:+ShowCodeDetailsInExceptionMessages \
 -XX:+AlwaysActAsServerClassMachine -XX:+UseG1GC -XX:+UseStringDeduplication ${JAVA_OPTS} \
 org.springframework.boot.loader.JarLauncher ${0} ${@}"]

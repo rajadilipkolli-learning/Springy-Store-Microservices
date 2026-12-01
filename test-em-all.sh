@@ -181,8 +181,8 @@ function setupTestData() {
 function productCircuitBreakerState() {
     local health
     # Aggregate store health can be unavailable independently of the product breaker.
-    health=$(${EXEC} wget -T 2 -qO - http://store:8080/actuator/health/productCircuitBreaker) || return 1
-    jq -er '.details.state' <<< "$health"
+    health=$(${EXEC} wget -T 2 -qO - http://store:8080/actuator/health/circuitBreakers) || return 1
+    jq -er '.details.product.details.state' <<< "$health"
 }
 
 function testCircuitBreaker() {
@@ -216,8 +216,7 @@ function testCircuitBreaker() {
     assertCurl 404 "curl -k https://${HOST}:${PORT}${BASE_URL}/$PROD_ID_NOT_FOUND $AUTH -s"
     assertEqual "Product Id: $PROD_ID_NOT_FOUND not found in fallback cache!" "$(echo ${RESPONSE} | jq -r .message)"
 
-    # The open breaker returns HTTP 503. Its component endpoint returns HTTP 200
-    # once it is half open, even if aggregate store health still returns 503.
+    # Query the breaker component independently of aggregate store health.
     echo "Waiting for the circuit breaker to transition to HALF_OPEN..."
     local i cb_state
     for ((i=1; i<=5; i++)); do
