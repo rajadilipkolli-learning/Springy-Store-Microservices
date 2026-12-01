@@ -8,6 +8,7 @@ services:
     build: store-services/product-service
     environment:
       - SPRING_PROFILES_ACTIVE=docker,streaming_partitioned,streaming_instance_0
+      - CONFIG_SERVER_HOST=config-server
       # config server credentials
       - CONFIG_SERVER_USR=${CONFIG_SERVER_USR}
       - CONFIG_SERVER_PWD=${CONFIG_SERVER_PWD}
@@ -21,6 +22,7 @@ services:
     build: store-services/product-service
     environment:
       - SPRING_PROFILES_ACTIVE=docker,streaming_partitioned,streaming_instance_1
+      - CONFIG_SERVER_HOST=config-server
       # config server credentials
       - CONFIG_SERVER_USR=${CONFIG_SERVER_USR}
       - CONFIG_SERVER_PWD=${CONFIG_SERVER_PWD}
@@ -37,6 +39,7 @@ services:
     build: store-services/recommendation-service
     environment:
       - SPRING_PROFILES_ACTIVE=docker,streaming_partitioned,streaming_instance_0
+      - CONFIG_SERVER_HOST=config-server
       # config server credentials
       - CONFIG_SERVER_USR=${CONFIG_SERVER_USR}
       - CONFIG_SERVER_PWD=${CONFIG_SERVER_PWD}
@@ -50,6 +53,7 @@ services:
     build: store-services/recommendation-service
     environment:
       - SPRING_PROFILES_ACTIVE=docker,streaming_partitioned,streaming_instance_1
+      - CONFIG_SERVER_HOST=config-server
       # config server credentials
       - CONFIG_SERVER_USR=${CONFIG_SERVER_USR}
       - CONFIG_SERVER_PWD=${CONFIG_SERVER_PWD}
@@ -66,6 +70,7 @@ services:
     build: store-services/review-service
     environment:
       - SPRING_PROFILES_ACTIVE=docker,streaming_partitioned,streaming_instance_0
+      - CONFIG_SERVER_HOST=config-server
       # config server credentials
       - CONFIG_SERVER_USR=${CONFIG_SERVER_USR}
       - CONFIG_SERVER_PWD=${CONFIG_SERVER_PWD}
@@ -79,6 +84,7 @@ services:
     build: store-services/review-service
     environment:
       - SPRING_PROFILES_ACTIVE=docker,streaming_partitioned,streaming_instance_1
+      - CONFIG_SERVER_HOST=config-server
       # config server credentials
       - CONFIG_SERVER_USR=${CONFIG_SERVER_USR}
       - CONFIG_SERVER_PWD=${CONFIG_SERVER_PWD}
@@ -94,6 +100,7 @@ services:
     build: store-services/store-service
     environment:
       - SPRING_PROFILES_ACTIVE=docker,streaming_partitioned
+      - CONFIG_SERVER_HOST=config-server
       # config server credentials
       - CONFIG_SERVER_USR=${CONFIG_SERVER_USR}
       - CONFIG_SERVER_PWD=${CONFIG_SERVER_PWD}
@@ -110,6 +117,7 @@ services:
     build: store-cloud-infra/eureka-server
     environment:
       - SPRING_PROFILES_ACTIVE=docker
+      - CONFIG_SERVER_HOST=config-server
       # config server credentials
       - CONFIG_SERVER_USR=${CONFIG_SERVER_USR}
       - CONFIG_SERVER_PWD=${CONFIG_SERVER_PWD}
@@ -144,6 +152,7 @@ services:
     build: store-cloud-infra/authorization-server
     environment:
       - SPRING_PROFILES_ACTIVE=docker
+      - CONFIG_SERVER_HOST=config-server
       # config server credentials
       - CONFIG_SERVER_USR=${CONFIG_SERVER_USR}
       - CONFIG_SERVER_PWD=${CONFIG_SERVER_PWD}

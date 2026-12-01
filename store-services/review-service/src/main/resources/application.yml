@@ -1,6 +1,6 @@
 spring:
   config:
-    import: configserver:
+    import: "configserver:"
   application:
     name: review
   cloud:
@@ -15,18 +15,8 @@ spring:
 
 app:
   config-server:
-    host: localhost
+    host: ${CONFIG_SERVER_HOST:localhost}
     port: 8888
 
 CONFIG_SERVER_USR: dev-usr
 CONFIG_SERVER_PWD: dev-pwd
-
----
-spring:
-  config:
-    activate:
-      on-profile: docker
-
-app:
-  config-server:
-    host: config-server
