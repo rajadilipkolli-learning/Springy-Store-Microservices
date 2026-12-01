@@ -1,0 +1,5 @@
+# These tests use embedded MongoDB and run without Config Server.
+spring:
+  mongodb:
+    embedded:
+      version: "4.0.12"
