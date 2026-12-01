@@ -178,15 +178,21 @@ function setupTestData() {
     recreateComposite 1 "$body"
 }
 
+function productCircuitBreakerState() {
+    local health
+    # Aggregate store health can be unavailable independently of the product breaker.
+    health=$(${EXEC} wget -T 2 -qO - http://store:8080/actuator/health/circuitBreakers) || return 1
+    jq -er '.details.product.details.state' <<< "$health"
+}
+
 function testCircuitBreaker() {
 
     echo "Start Circuit Breaker tests!"
 
     EXEC="docker run --rm --network=ssm_default alpine"
 
-    # First, use the health - endpoint to verify that the circuit breaker is closed
-    assertEqual "CLOSED" "$(${EXEC} wget store:8080/actuator/health -qO - | \
-     jq -r .components.productCircuitBreaker.details.state)"
+    # Verify the product circuit breaker starts closed.
+    assertEqual "CLOSED" "$(productCircuitBreakerState)"
 
     # Open the circuit breaker by running three slow calls in a row,
     # i.e. that cause a timeout exception
@@ -210,26 +216,17 @@ function testCircuitBreaker() {
     assertCurl 404 "curl -k https://${HOST}:${PORT}${BASE_URL}/$PROD_ID_NOT_FOUND $AUTH -s"
     assertEqual "Product Id: $PROD_ID_NOT_FOUND not found in fallback cache!" "$(echo ${RESPONSE} | jq -r .message)"
 
-    # Wait for the circuit breaker to transition to the half open state (i.e. max 10 sec)
-    echo "Will wait up to 20 sec for the CB to go Half Open..."
-    
-    # Wait and verify that the circuit breaker transitions to half open state
-    # with retries for up to 20 seconds
-    for i in {1..5}; do
+    # Query the breaker component independently of aggregate store health.
+    echo "Waiting for the circuit breaker to transition to HALF_OPEN..."
+    local i cb_state
+    for ((i=1; i<=5; i++)); do
         sleep 4
-        CB_STATE="$(${EXEC} wget store:8080/actuator/health -qO - | jq -r .components.productCircuitBreaker.details.state)"
-        if [ "$CB_STATE" = "HALF_OPEN" ]; then
+        if cb_state=$(productCircuitBreakerState) && [[ "$cb_state" == "HALF_OPEN" ]]; then
             break
         fi
-        if [ $i -eq 5 ]; then
-            echo "Circuit breaker did not transition to HALF_OPEN state within 15 seconds. Current state: $CB_STATE"
-            exit 1
-        fi
-        echo "Circuit breaker state is $CB_STATE, waiting..."
+        echo "Circuit breaker state: ${cb_state:-unavailable} (attempt $i/5)"
     done
-    
-    # Final verification
-    assertEqual "HALF_OPEN" "$CB_STATE"
+    assertEqual "HALF_OPEN" "${cb_state:-unavailable}"
 
     # Close the circuit breaker by running three normal calls in a row
     # Also, verify that we get 200 back and a response based on information in the product database
@@ -240,8 +237,7 @@ function testCircuitBreaker() {
     done
 
     # Verify that the circuit breaker is in closed state again
-    assertEqual "CLOSED" "$(${EXEC} wget store:8080/actuator/health -qO - | \
-    jq -r .components.productCircuitBreaker.details.state)"
+    assertEqual "CLOSED" "$(productCircuitBreakerState)"
 
     # Verify that the expected state transitions happened in the circuit breaker
     assertEqual "CLOSED_TO_OPEN"      "$(${EXEC} wget \

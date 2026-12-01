@@ -92,23 +92,27 @@ api:
         This means that a delete request of a non existing product will return <b>200 Ok</b>.
 
 # Circuit breaker & Retry configurations
+management.health.circuitbreakers.enabled: true
+
 resilience4j.circuitbreaker:
-  backends:
+  instances:
     product:
       registerHealthIndicator: true
+      allowHealthIndicatorToFail: false
       # meaning that if three or more of the last five calls are faults,
       # then the circuit will open.
-      ringBufferSizeInClosedState: 5
+      slidingWindowSize: 5
+      minimumNumberOfCalls: 5
       failureRateThreshold: 50
       # meaning that the circuit breaker will keep the circuit open for 10 seconds
       # and then transition to the half-open state.
-      waitInterval: 10000
+      waitDurationInOpenState: 10s
       automaticTransitionFromOpenToHalfOpenEnabled: true
       # meaning that the circuit breaker will decide whether the circuit shall be opened or
       # closed based on the three first calls after the circuit has transitioned to the
       # half-open state. Since the failureRateThreshold parameters are set to 50%, the circuit
       # will be open again if two or all three calls fail. Otherwise, the circuit will be closed.
-      ringBufferSizeInHalfOpenState: 3
+      permittedNumberOfCallsInHalfOpenState: 3
       recordExceptions:
         - org.springframework.web.client.HttpServerErrorException
         - java.util.concurrent.TimeoutException
@@ -120,13 +124,13 @@ resilience4j.circuitbreaker:
         - com.siriusxi.ms.store.util.exceptions.NotFoundException
 
 resilience4j.retry:
-  backends:
+  instances:
     product:
       # Number of retries before giving up, including the first call,
       # a maximum of two retry attempts.
-      maxRetryAttempts: 3
+      maxAttempts: 3
       # Wait time before the next retry attempt, We will wait one second between retries.
-      waitDuration: 1000 # 1 second
+      waitDuration: 1s
       # A list of exceptions that shall trigger a retry,
       # We will only trigger retries on InternalServerError exceptions,
       # that is, when HTTP requests respond with a 500 status code
@@ -138,9 +142,12 @@ resilience4j.retry:
 # Also profiles could be separated in its owen file
 # with file name format of "application-docker.yaml"
 ---
-spring.profiles: docker
-
-server.port: 8080
+spring:
+  config:
+    activate:
+      on-profile: docker
+server:
+  port: 8080
 
 ---
 spring:
