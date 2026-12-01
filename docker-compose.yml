@@ -90,6 +90,7 @@ services:
     environment:
       # - SPRING_PROFILES_ACTIVE=external-OAuth-Provider
       - SPRING_PROFILES_ACTIVE=docker
+      - CONFIG_SERVER_HOST=config-server
       # dynamically change certificate at run time
       - SERVER_SSL_KEY_STORE=file:/keystore/edge.p12
       - SERVER_SSL_KEY_STORE_PASSWORD=password
