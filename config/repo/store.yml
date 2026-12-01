@@ -98,7 +98,7 @@ resilience4j.circuitbreaker:
   instances:
     product:
       registerHealthIndicator: true
-      allowHealthIndicatorToFail: true
+      allowHealthIndicatorToFail: false
       # meaning that if three or more of the last five calls are faults,
       # then the circuit will open.
       slidingWindowSize: 5
