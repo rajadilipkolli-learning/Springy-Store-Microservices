@@ -11,8 +11,7 @@ import com.siriusxi.ms.store.api.core.review.dto.Review;
 import com.siriusxi.ms.store.pcs.integration.StoreIntegration;
 import com.siriusxi.ms.store.util.exceptions.NotFoundException;
 import com.siriusxi.ms.store.util.http.ServiceUtil;
-import io.github.resilience4j.circuitbreaker.CircuitBreakerOpenException;
-import io.github.resilience4j.reactor.retry.RetryExceptionWrapper;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -109,9 +108,8 @@ public class StoreServiceImpl implements StoreService {
             getContext().defaultIfEmpty(nullSC),
             integration
                 .getProduct(productId, delay, faultPercent)
-                    .onErrorMap(RetryExceptionWrapper.class, Throwable::getCause)
-                    .onErrorReturn(CircuitBreakerOpenException.class,
-                            getProductFallbackValue(productId)),
+                .onErrorResume(CallNotPermittedException.class,
+                    ignored -> Mono.fromSupplier(() -> getProductFallbackValue(productId))),
             integration.getRecommendations(productId).collectList(),
             integration.getReviews(productId).collectList())
         .doOnError(ex -> log.warn("getProduct failed: {}", ex.toString()))

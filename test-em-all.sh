@@ -181,8 +181,8 @@ function setupTestData() {
 function productCircuitBreakerState() {
     local health
     # Aggregate store health can be unavailable independently of the product breaker.
-    health=$(${EXEC} wget -T 2 -qO - http://store:8080/actuator/health/productCircuitBreaker) || return 1
-    jq -er '.details.state' <<< "$health"
+    health=$(${EXEC} wget -T 2 -qO - http://store:8080/actuator/health/circuitBreakers) || return 1
+    jq -er '.details.product.details.state' <<< "$health"
 }
 
 function testCircuitBreaker() {
