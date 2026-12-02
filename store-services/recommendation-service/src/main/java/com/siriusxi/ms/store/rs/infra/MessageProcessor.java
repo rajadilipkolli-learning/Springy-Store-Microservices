@@ -8,13 +8,14 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.cloud.stream.annotation.EnableBinding;
-import org.springframework.cloud.stream.annotation.StreamListener;
-import org.springframework.cloud.stream.messaging.Sink;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.function.Consumer;
 
 import static java.lang.String.*;
 
-@EnableBinding(Sink.class)
+@Configuration(proxyBeanMethods = false)
 public class MessageProcessor {
 
     private static final Logger log = LogManager.getLogger(MessageProcessor.class);
@@ -26,7 +27,11 @@ public class MessageProcessor {
         this.service = service;
     }
 
-    @StreamListener(target = Sink.INPUT)
+    @Bean
+    public Consumer<Event<Integer, Recommendation>> processEvent() {
+        return this::process;
+    }
+
     public void process(Event<Integer, Recommendation> event) {
 
         log.info("Process message created at {}...", event.getEventCreatedAt());
