@@ -163,15 +163,9 @@
                      so that you are able to verify the versioning information when
                      an application is deployed
                 -->
-                <groupId>pl.project13.maven</groupId>
-                <artifactId>git-commit-id-plugin</artifactId>
+                <groupId>io.github.git-commit-id</groupId>
+                <artifactId>git-commit-id-maven-plugin</artifactId>
                 <executions>
-                    <execution>
-                        <id>get-the-git-infos</id>
-                        <goals>
-                            <goal>revision</goal>
-                        </goals>
-                    </execution>
                     <execution>
                         <id>validate-the-git-infos</id>
                         <goals>

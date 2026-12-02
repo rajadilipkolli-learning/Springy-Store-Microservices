@@ -33,6 +33,8 @@
         <dependency>
             <groupId>org.springframework.security.oauth.boot</groupId>
             <artifactId>spring-security-oauth2-autoconfigure</artifactId>
+            <!-- Keep the previously managed version until the legacy token endpoints are migrated. -->
+            <version>2.5.2</version>
         </dependency>
 
         <dependency>
