@@ -5,6 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -14,7 +16,6 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @SpringBootTest(
     webEnvironment = RANDOM_PORT,
     properties = {
-      "spring.cloud.config.enabled: false",
       "eureka.client.register-with-eureka: false",
       "eureka.client.fetch-registry: false",
       "management.health.rabbit.enabled=false",
@@ -30,9 +31,11 @@ class EurekaDiscoveryServerTests {
   private String password;
 
   private TestRestTemplate testRestTemplate;
+  private TestRestTemplate anonymousClient;
 
   @Autowired
   public void setTestRestTemplate(TestRestTemplate testRestTemplate) {
+    this.anonymousClient = testRestTemplate;
     this.testRestTemplate = testRestTemplate.withBasicAuth(username, password);
   }
 
@@ -53,5 +56,18 @@ class EurekaDiscoveryServerTests {
     ResponseEntity<String> entity = testRestTemplate.getForEntity("/actuator/health", String.class);
     assertEquals(HttpStatus.OK, entity.getStatusCode());
     assertEquals(expectedResponseBody, entity.getBody());
+  }
+
+  @Test
+  void catalogRequiresAuthentication() {
+    ResponseEntity<String> entity = anonymousClient.getForEntity("/eureka/apps", String.class);
+    assertEquals(HttpStatus.UNAUTHORIZED, entity.getStatusCode());
+  }
+
+  @Test
+  void authenticatedHeartbeatReachesRegistryWithoutCsrfToken() {
+    ResponseEntity<Void> entity = testRestTemplate.exchange(
+        "/eureka/apps/UNREGISTERED/missing", HttpMethod.PUT, HttpEntity.EMPTY, Void.class);
+    assertEquals(HttpStatus.NOT_FOUND, entity.getStatusCode());
   }
 }
