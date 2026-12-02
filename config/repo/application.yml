@@ -110,7 +110,7 @@ management.zipkin.tracing.endpoint: http://zipkin:9411/api/v2/spans
 # Kafka profile
 ---
 spring:
-  profiles: kafka
+  config.activate.on-profile: kafka
   cloud.stream.defaultBinder: kafka
   kafka.bootstrap-servers: kafka:9092
 
