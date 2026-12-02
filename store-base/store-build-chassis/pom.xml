@@ -20,6 +20,7 @@
     <properties>
         <java.version>17</java.version>
         <spring.cloud.version>2022.0.5</spring.cloud.version>
+        <springdoc.version>2.1.0</springdoc.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
@@ -41,7 +42,11 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Removed springfox-swagger2 dependency management. Springdoc OpenAPI is managed per module. -->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
             <!-- Start - Spring cloud dependencies -->
             <dependency>
                 <groupId>org.springframework.cloud</groupId>

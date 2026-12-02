@@ -38,13 +38,17 @@
             <artifactId>spring-cloud-starter-stream-kafka</artifactId>
         </dependency>
         <!-- End - Spring Stream processing using "Kafka" -->
-        <!-- Start - Spring Cloud Distributed Tracking with "Sleuth" -->
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-sleuth</artifactId>
-        </dependency>
-        <!-- End - Spring Cloud Distributed Tracking with "Sleuth" -->
         <!-- End - Cloud dependencies -->
+
+        <!-- Distributed tracing with Micrometer and Zipkin -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-brave</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.zipkin.reporter2</groupId>
+            <artifactId>zipkin-reporter-brave</artifactId>
+        </dependency>
         <!-- End - Core spring dependencies -->
 
         <!-- Start - Testing dependencies -->
