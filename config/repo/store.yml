@@ -7,6 +7,7 @@ spring:
     # Massaging provider configurations
     ## Event-driven messages Stream config
     stream:
+      output-bindings: output-products;output-recommendations;output-reviews
       defaultBinder: rabbit
       default.contentType: application/json
       bindings:

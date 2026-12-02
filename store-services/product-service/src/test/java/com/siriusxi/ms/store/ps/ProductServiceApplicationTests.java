@@ -8,9 +8,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.stream.messaging.Sink;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.cloud.stream.binder.test.TestChannelBinderConfiguration;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
-import org.springframework.integration.channel.AbstractMessageChannel;
+import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessagingException;
 import org.springframework.messaging.support.GenericMessage;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -27,6 +29,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 import static org.springframework.http.HttpStatus.*;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 
+@Import(TestChannelBinderConfiguration.class)
 @SpringBootTest(
     webEnvironment = RANDOM_PORT,
     properties = {
@@ -56,13 +59,11 @@ class ProductServiceApplicationTests {
   private ProductRepository repository;
 
   @Autowired
-  private Sink channels;
-
-  private AbstractMessageChannel input = null;
+  @Qualifier("processEvent-in-0")
+  private MessageChannel input;
 
   @BeforeEach
   public void setupDb() {
-    input = (AbstractMessageChannel) channels.input();
     repository.deleteAll().block();
   }
 
