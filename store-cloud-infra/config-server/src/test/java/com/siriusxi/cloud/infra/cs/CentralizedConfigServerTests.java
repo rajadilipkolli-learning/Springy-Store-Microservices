@@ -1,6 +1,9 @@
 package com.siriusxi.cloud.infra.cs;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -25,5 +28,17 @@ class CentralizedConfigServerTests {
     assertThat(client.withBasicAuth("test-user", "test-password")
         .postForEntity("/encrypt", "test-value", String.class).getStatusCode())
         .isEqualTo(OK);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"gateway", "store"})
+  void dockerConfigurationUsesTheInternalAuthorizationServer(String application) {
+    var response = client.withBasicAuth("test-user", "test-password")
+        .getForEntity("/{application}/docker", JsonNode.class, application);
+
+    assertThat(response.getStatusCode()).isEqualTo(OK);
+    assertThat(response.getBody().path("propertySources")
+        .findValuesAsText("spring.security.oauth2.resourceserver.jwt.jwk-set-uri"))
+        .containsExactly("http://${app.auth-server.host}:${app.auth-server.port}/.well-known/jwks.json");
   }
 }
