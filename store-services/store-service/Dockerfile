@@ -50,4 +50,4 @@ ARG JAVA_OPTS=""
 ENTRYPOINT ["bash", "-c", \
 "java -server -XX:+UseContainerSupport -XX:+ShowCodeDetailsInExceptionMessages \
 -XX:+AlwaysActAsServerClassMachine -XX:+UseG1GC -XX:+UseStringDeduplication ${JAVA_OPTS} \
-org.springframework.boot.loader.JarLauncher ${0} ${@}"]
+org.springframework.boot.loader.launch.JarLauncher ${0} ${@}"]
