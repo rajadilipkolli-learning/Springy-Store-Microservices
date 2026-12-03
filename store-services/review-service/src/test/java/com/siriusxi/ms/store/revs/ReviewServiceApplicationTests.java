@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.stream.binder.test.TestChannelBinderConfiguration;
 import org.springframework.context.annotation.Import;
@@ -27,6 +28,7 @@ import static org.springframework.http.HttpStatus.*;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 
 @Import(TestChannelBinderConfiguration.class)
+@AutoConfigureWebTestClient
 @SpringBootTest(
     webEnvironment = RANDOM_PORT,
     properties = {"spring.datasource.url=jdbc:h2:mem:review-db",
@@ -140,7 +142,7 @@ class ReviewServiceApplicationTests {
     int productIdInvalid = -1;
 
     getAndVerifyReviewsByProductId("?productId=" + productIdInvalid,
-            UNPROCESSABLE_ENTITY)
+            UNPROCESSABLE_CONTENT)
         .jsonPath("$.path").isEqualTo(BASE_URI)
         .jsonPath("$.message").isEqualTo("Invalid productId: " + productIdInvalid);
   }

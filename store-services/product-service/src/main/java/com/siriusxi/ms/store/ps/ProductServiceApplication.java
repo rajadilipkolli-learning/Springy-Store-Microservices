@@ -17,8 +17,8 @@ public class ProductServiceApplication {
     ConfigurableApplicationContext ctx =
         SpringApplication.run(ProductServiceApplication.class, args);
 
-    var mongoDbHost = ctx.getEnvironment().getProperty("spring.data.mongodb.host");
-    var mongoDbPort = ctx.getEnvironment().getProperty("spring.data.mongodb.port");
+    var mongoDbHost = ctx.getEnvironment().getProperty("spring.mongodb.host");
+    var mongoDbPort = ctx.getEnvironment().getProperty("spring.mongodb.port");
     log.info("Connected to MongoDb: " + mongoDbHost + ":" + mongoDbPort);
   }
 }

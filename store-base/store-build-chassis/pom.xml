@@ -20,7 +20,7 @@
     <properties>
         <java.version>25</java.version>
         <spring.cloud.version>2026.0.0</spring.cloud.version>
-        <springdoc.version>2.10.1</springdoc.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 

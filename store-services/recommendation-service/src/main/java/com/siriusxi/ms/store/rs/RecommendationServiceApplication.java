@@ -17,8 +17,8 @@ public class RecommendationServiceApplication {
     ConfigurableApplicationContext ctx =
         SpringApplication.run(RecommendationServiceApplication.class, args);
 
-    String mongoDbHost = ctx.getEnvironment().getProperty("spring.data.mongodb.host");
-    String mongoDbPort = ctx.getEnvironment().getProperty("spring.data.mongodb.port");
+    String mongoDbHost = ctx.getEnvironment().getProperty("spring.mongodb.host");
+    String mongoDbPort = ctx.getEnvironment().getProperty("spring.mongodb.port");
     log.info("Connected to MongoDb: " + mongoDbHost + ":" + mongoDbPort);
   }
 }
