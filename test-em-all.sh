@@ -270,7 +270,7 @@ fi
 waitForService curl -k https://${HOST}:${PORT}/actuator/health
 
 ACCESS_TOKEN=$(curl -k https://writer:secret@${HOST}:${PORT}/oauth/token \
-                    -d grant_type=password -d username=taman -d password=password -s \
+                    -d grant_type=client_credentials --data-urlencode "scope=product:read product:write" -s \
                      | jq .access_token -r)
 
 AUTH="-H \"Authorization: Bearer $ACCESS_TOKEN\""
@@ -314,7 +314,7 @@ assertCurl 401 "curl -k https://$HOST:$PORT${BASE_URL}/$PROD_ID_REVS_RECS -s"
 
 # Verify that the reader - client with only read scope can call the read API but not delete API.
 READER_ACCESS_TOKEN=$(curl -k https://reader:secret@${HOST}:${PORT}/oauth/token \
-                           -d grant_type=password -d username=taman -d password=password -s | \
+                           -d grant_type=client_credentials -d scope=product:read -s | \
                             jq .access_token -r)
 
 READER_AUTH="-H \"Authorization: Bearer $READER_ACCESS_TOKEN\""
