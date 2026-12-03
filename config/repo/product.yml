@@ -9,6 +9,7 @@ spring:
   cloud:
     # Event-driven messages Stream config
     stream:
+      function.bindings.processEvent-in-0: input
       defaultBinder: rabbit
       default.contentType: application/json
       bindings:

@@ -19,7 +19,7 @@
 
     <properties>
         <!-- Libraries versions -->
-        <spring.boot.dependencies.version>2.7.18</spring.boot.dependencies.version>
+        <spring.boot.dependencies.version>3.0.13</spring.boot.dependencies.version>
     </properties>
 
     <dependencyManagement>
@@ -38,8 +38,7 @@
         <!-- Start - API documentation dependencies -->
         <dependency>
             <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-webflux-ui</artifactId>
-            <version>1.8.0</version>
+            <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
         </dependency>
         <!-- End - API documentation dependencies -->
     </dependencies>

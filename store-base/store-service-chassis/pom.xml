@@ -35,7 +35,7 @@
         <!-- Start - Spring Stream testing library -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-stream-test-support</artifactId>
+            <artifactId>spring-cloud-stream-test-binder</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- End - Spring Stream testing library -->
