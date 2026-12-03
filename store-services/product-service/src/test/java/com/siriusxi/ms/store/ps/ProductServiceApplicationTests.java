@@ -8,12 +8,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.stream.messaging.Sink;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.cloud.stream.binder.test.TestChannelBinderConfiguration;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
-import org.springframework.integration.channel.AbstractMessageChannel;
+import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessagingException;
 import org.springframework.messaging.support.GenericMessage;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.testcontainers.containers.MongoDBContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static com.siriusxi.ms.store.api.event.Event.Type.CREATE;
 import static com.siriusxi.ms.store.api.event.Event.Type.DELETE;
@@ -22,17 +29,26 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 import static org.springframework.http.HttpStatus.*;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 
+@Import(TestChannelBinderConfiguration.class)
 @SpringBootTest(
     webEnvironment = RANDOM_PORT,
     properties = {
-            "spring.data.mongodb.port: 0",
             "eureka.client.enabled: false",
             "spring.cloud.config.enabled: false",
             "spring.sleuth.enabled: false",
             "spring.data.mongodb.auto-index-creation: true",
             "app.database.host: localhost",
             "server.error.include-message: always"})
+@Testcontainers
 class ProductServiceApplicationTests {
+
+  @Container
+  private static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.2.24-bionic");
+
+  @DynamicPropertySource
+  static void mongoProperties(DynamicPropertyRegistry registry) {
+    registry.add("spring.data.mongodb.uri", mongo::getReplicaSetUrl);
+  }
 
   private final String BASE_URI = "/products/";
 
@@ -43,13 +59,11 @@ class ProductServiceApplicationTests {
   private ProductRepository repository;
 
   @Autowired
-  private Sink channels;
-
-  private AbstractMessageChannel input = null;
+  @Qualifier("processEvent-in-0")
+  private MessageChannel input;
 
   @BeforeEach
   public void setupDb() {
-    input = (AbstractMessageChannel) channels.input();
     repository.deleteAll().block();
   }
 
