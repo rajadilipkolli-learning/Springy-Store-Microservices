@@ -1,9 +1,10 @@
 spring:
+  mongodb:
+    host: ${app.database.mongo.host}
+    port: ${app.database.mongo.port}
+    database: product-db
   data:
     mongodb:
-      host: ${app.database.mongo.host}
-      port: ${app.database.mongo.port}
-      database: product-db
       auto-index-creation: true
 
   cloud:

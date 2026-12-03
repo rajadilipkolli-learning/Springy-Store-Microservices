@@ -3,7 +3,7 @@ spring:
     show-sql: true
     open-in-view: false
     database: MYSQL
-    properties.hibernate.dialect: org.hibernate.dialect.MySQL8Dialect
+    properties.hibernate.dialect: org.hibernate.dialect.MySQLDialect
     # Strongly recommend to set this property to "none" or with flyway  to "validate" in a
     # production environment!
     hibernate.ddl-auto: none
