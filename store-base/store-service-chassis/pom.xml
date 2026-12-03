@@ -25,6 +25,11 @@
         <!-- End - Spring cloud Eureka service discovery client -->
 
         <!-- Start - Testing dependencies -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-webtestclient</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- Start - Spring reactor testing library -->
         <dependency>
             <groupId>io.projectreactor</groupId>

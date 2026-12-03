@@ -1,9 +1,11 @@
 package com.siriusxi.ms.store.util.http;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.datatype.jsr310.ser.ZonedDateTimeSerializer;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ext.javatime.ser.ZonedDateTimeSerializer;
 import java.util.Objects;
 
 import java.time.ZonedDateTime;
@@ -29,11 +31,12 @@ public class HttpErrorInfo {
     @JsonSerialize(using = ZonedDateTimeSerializer.class)
     private final ZonedDateTime timestamp;
 
+    @JsonCreator
     public HttpErrorInfo(
-            HttpStatus httpStatus,
-            String message,
-            String path,
-            ZonedDateTime timestamp) {
+            @JsonProperty("httpStatus") HttpStatus httpStatus,
+            @JsonProperty("message") String message,
+            @JsonProperty("path") String path,
+            @JsonProperty("timestamp") ZonedDateTime timestamp) {
         this.httpStatus = httpStatus;
         this.message = message;
         this.path = path;

@@ -1,7 +1,7 @@
 #### Start of builder image
 # ------------------------
 # Builder stage to prepare application for final image
-FROM eclipse-temurin:17-jre-jammy as builder
+FROM eclipse-temurin:25-jre-jammy as builder
 WORKDIR temp
 
 # Fatjar location, but could be set to different location from command line
@@ -11,19 +11,15 @@ ARG JAR_FILE=target/*.jar
 COPY ${JAR_FILE} application.jar
 
 # Extract the jar file layers
-RUN java -Djarmode=layertools -jar application.jar extract
-
-# Workaround to avoid Copy command failure when directory is not exists.
-RUN if test ! -d ./snapshot-dependencies; \
-then mkdir snapshot-dependencies && echo "Directory [snapshot-deps] created."; \
-else echo "Directory [snapshot-deps] already exists."; fi
+RUN java -Djarmode=tools -jar application.jar extract --launcher \
+    --layers dependencies,spring-boot-loader,snapshot-dependencies,application --destination layers
 
 #### End of builder stage
 
 #### Start of actual image
 # ------------------------
 # Build image based on latest JDK 17 base image
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 
 # Set image information, but could be set to different location from command line
 ARG IMAGE_VERSION="1.0-SNAPSHOT"
@@ -42,10 +38,10 @@ USER taman
 WORKDIR /home/taman/application
 
 # Copy all layers from builder stage to current image
-COPY --from=builder temp/dependencies/ ./
-COPY --from=builder temp/snapshot-dependencies/ ./
-COPY --from=builder temp/spring-boot-loader/ ./
-COPY --from=builder temp/application/ ./
+COPY --from=builder /temp/layers/dependencies/ ./
+COPY --from=builder /temp/layers/snapshot-dependencies/ ./
+COPY --from=builder /temp/layers/spring-boot-loader/ ./
+COPY --from=builder /temp/layers/application/ ./
 
 # Expose current server to port 8888
 EXPOSE 8888

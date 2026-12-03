@@ -4,15 +4,18 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import tools.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
+@AutoConfigureTestRestTemplate
 @SpringBootTest(
     webEnvironment = RANDOM_PORT,
     properties = {
@@ -52,10 +55,9 @@ class EurekaDiscoveryServerTests {
 
   @Test
   public void healthy() {
-    String expectedResponseBody = "{\"status\":\"UP\"}";
-    ResponseEntity<String> entity = testRestTemplate.getForEntity("/actuator/health", String.class);
+    ResponseEntity<JsonNode> entity = testRestTemplate.getForEntity("/actuator/health", JsonNode.class);
     assertEquals(HttpStatus.OK, entity.getStatusCode());
-    assertEquals(expectedResponseBody, entity.getBody());
+    assertEquals("UP", entity.getBody().path("status").asString());
   }
 
   @Test

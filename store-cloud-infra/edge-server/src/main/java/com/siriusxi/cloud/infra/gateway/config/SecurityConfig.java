@@ -2,6 +2,7 @@ package com.siriusxi.cloud.infra.gateway.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
@@ -20,16 +21,14 @@ public class SecurityConfig {
 
     @Bean
     SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http)  {
-    http.csrf().disable()
-        .authorizeExchange()
+    http.csrf(ServerHttpSecurity.CsrfSpec::disable)
+        .authorizeExchange(exchanges -> exchanges
             .pathMatchers("/headerrouting/**").permitAll()
             .pathMatchers("/actuator/**").permitAll()
             .pathMatchers("/eureka/**").permitAll()
             .pathMatchers("/oauth/**").permitAll()
-            .anyExchange().authenticated()
-        .and()
-            .oauth2ResourceServer()
-            .jwt();
+            .anyExchange().authenticated())
+            .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
 
     return http.build();
     }
