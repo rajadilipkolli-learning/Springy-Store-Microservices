@@ -8,7 +8,7 @@ spring:
   # It is recommended switching to BlockingLoadBalancerClient instead.
   cloud:
     # Route definitions of the system
-    gateway:
+    gateway.server.webflux:
       discovery.locator.enabled: true
       routes:
         - id: store-products
