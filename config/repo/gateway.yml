@@ -21,7 +21,7 @@ spring:
         - id: oauth-server
           uri: lb://auth-server
           predicates:
-            - Path=/oauth/**
+            - Path=/oauth/**,/login,/default-ui.css
 
         - id: eureka-api
           uri: http://${app.eureka.host}:${app.eureka.port}
