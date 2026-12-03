@@ -1,7 +1,7 @@
 #### Start of builder image
 # ------------------------
 # Builder stage to prepare application for final image
-FROM eclipse-temurin:17-jre-jammy as builder
+FROM eclipse-temurin:25-jre-jammy as builder
 WORKDIR temp
 
 # Fatjar location, but could be set to different location from command line
@@ -23,7 +23,7 @@ else echo "Directory [snapshot-deps] already exists."; fi
 #### Start of actual image
 # ------------------------
 # Build image based on latest JDK 17 base image
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 
 # Set image information, but could be set to different location from command line
 ARG IMAGE_VERSION="1.0-SNAPSHOT"
