@@ -10,6 +10,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
+import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.client.InMemoryRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
@@ -58,6 +59,11 @@ public class AuthorizationServerConfiguration {
   }
 
   @Bean
+  OAuth2AuthorizationService authorizationService(RegisteredClientRepository clients) {
+    return new ExpiringAuthorizationService(clients);
+  }
+
+  @Bean
   public RegisteredClientRepository registeredClientRepository(PasswordEncoder passwordEncoder) {
     RegisteredClient reader = buildClient("reader", passwordEncoder, "product:read");
     RegisteredClient writer =
@@ -70,7 +76,7 @@ public class AuthorizationServerConfiguration {
   @Bean
   public AuthorizationServerSettings authorizationServerSettings() {
     // Keep endpoints under /oauth/** and /.well-known/jwks.json to match existing gateway routes
-    // and resource-server configuration without adding new gateway routes.
+    // and resource-server configuration.
     return AuthorizationServerSettings.builder()
         .authorizationEndpoint("/oauth/authorize")
         .tokenEndpoint("/oauth/token")

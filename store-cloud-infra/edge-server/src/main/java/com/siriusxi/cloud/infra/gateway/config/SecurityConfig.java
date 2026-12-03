@@ -26,7 +26,7 @@ public class SecurityConfig {
             .pathMatchers("/headerrouting/**").permitAll()
             .pathMatchers("/actuator/**").permitAll()
             .pathMatchers("/eureka/**").permitAll()
-            .pathMatchers("/oauth/**").permitAll()
+            .pathMatchers("/oauth/**", "/login", "/default-ui.css").permitAll()
             .anyExchange().authenticated())
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
 

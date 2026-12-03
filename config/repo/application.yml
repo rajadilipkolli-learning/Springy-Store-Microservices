@@ -105,7 +105,7 @@ app:
   auth-server:
     host: auth-server
 
-management.zipkin.tracing.endpoint: http://zipkin:9411/api/v2/spans
+management.tracing.export.zipkin.endpoint: http://zipkin:9411/api/v2/spans
 
 # Kafka profile
 ---
